@@ -7,8 +7,8 @@ import org.telegram.ui.Components.BulletinFactory
 
 object CusLinks {
 
-    /** Репозиторий Umagramm. Пока пусто — кнопка GitHub скажет, что страницы ещё нет. */
-    const val GITHUB = ""
+    /** Репозиторий Umagramm (публичная версия, исходники). */
+    const val GITHUB = "https://github.com/DannyDervis/Umagramm-client"
 
     @JvmStatic
     fun openGithub(fragment: BaseFragment) {

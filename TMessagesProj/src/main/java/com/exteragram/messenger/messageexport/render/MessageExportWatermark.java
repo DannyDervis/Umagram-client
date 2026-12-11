@@ -18,16 +18,13 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
+import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
-
-import androidx.core.content.ContextCompat;
+import android.text.TextPaint;
 
 import com.exteragram.messenger.ExteraConfig;
 
-import org.telegram.messenger.R;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 
 public final class MessageExportWatermark {
@@ -40,12 +37,17 @@ public final class MessageExportWatermark {
     private static final int PILL_PADDING_RIGHT = PILL_PADDING + 2;
     private static final int CONTENT_PADDING = 8;
 
-    private final Drawable mark;
-    private final RectF pill = new RectF();
-    private int lastColor;
+    // Umagramm: текстовый вотермарк вместо чужого логотипа
+    private static final String LABEL = "Umagramm";
 
+    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF pill = new RectF();
+
+    @SuppressWarnings("unused")
     public MessageExportWatermark(Context context) {
-        mark = ContextCompat.getDrawable(context, R.drawable.extera_watermark).mutate();
+        textPaint.setTypeface(AndroidUtilities.getTypeface("fonts/rmedium.ttf"));
+        textPaint.setTextSize(dp(12));
+        textPaint.setTextAlign(Paint.Align.LEFT);
     }
 
     public static boolean isEnabled() {
@@ -76,20 +78,14 @@ public final class MessageExportWatermark {
     }
 
     public void drawPill(Canvas canvas, float left, float top, Theme.ResourcesProvider provider) {
-        int color = Theme.getColor(Theme.key_chat_serviceText, provider);
-        if (color != lastColor) {
-            lastColor = color;
-            mark.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
-        }
+        textPaint.setColor(Theme.getColor(Theme.key_chat_serviceText, provider));
         int pillHeight = getPillHeight();
         pill.set(left, top, left + getPillWidth(), top + pillHeight);
         canvas.drawRoundRect(pill, pillHeight / 2f, pillHeight / 2f, Theme.getThemePaint(Theme.key_paint_chatActionBackground, provider));
-        int markWidth = getMarkWidth();
-        int markHeight = dp(MARK_HEIGHT);
-        int markLeft = Math.round(pill.left + dp(PILL_PADDING));
-        int markTop = Math.round(pill.centerY() - markHeight / 2f);
-        mark.setBounds(markLeft, markTop, markLeft + markWidth, markTop + markHeight);
-        mark.draw(canvas);
+        float textLeft = pill.left + dp(PILL_PADDING);
+        Paint.FontMetrics fm = textPaint.getFontMetrics();
+        float baseline = pill.centerY() - (fm.ascent + fm.descent) / 2f;
+        canvas.drawText(LABEL, textLeft, baseline, textPaint);
     }
 
     public RectF getBounds() {
@@ -105,6 +101,6 @@ public final class MessageExportWatermark {
     }
 
     private int getMarkWidth() {
-        return Math.round(dp(MARK_HEIGHT) * mark.getIntrinsicWidth() / (float) mark.getIntrinsicHeight());
+        return Math.round(textPaint.measureText(LABEL));
     }
 }

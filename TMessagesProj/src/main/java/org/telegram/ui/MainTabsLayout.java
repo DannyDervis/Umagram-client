@@ -22,6 +22,8 @@ import androidx.dynamicanimation.animation.SpringForce;
 
 import android.util.Log;
 
+import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedLinearLayout;
@@ -386,13 +388,28 @@ public class MainTabsLayout extends AnimatedLinearLayout {
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
-            final float sWidth = getInterpolatedWidthByX(x, this);
-            final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
+            if (MainTabsUiHelper.isMaterial3NavigationBar()) {
+                // Umagramm: material3-индикатор едет к выбранной вкладке, а не мигает на месте
+                final View ref = findSelectedTab();
+                final int top = ref != null ? ref.getTop() : getPaddingTop();
+                final int h = ref != null ? ref.getHeight() : getHeight() - getPaddingTop() - getPaddingBottom();
+                MainTabsUiHelper.drawMovingMainTabIndicator(canvas, selectorPaint, x, top, h,
+                        Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider));
+            } else {
+                final float sWidth = getInterpolatedWidthByX(x, this);
+                final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
 
-            canvas.drawRoundRect(
-                    x - sWidth / 2f, (getHeight() - sHeight) / 2f,
-                    x + sWidth / 2f, (getHeight() + sHeight) / 2f,
-                    sHeight / 2f, sHeight / 2f, selectorPaint);
+                canvas.drawRoundRect(
+                        x - sWidth / 2f, (getHeight() - sHeight) / 2f,
+                        x + sWidth / 2f, (getHeight() + sHeight) / 2f,
+                        sHeight / 2f, sHeight / 2f, selectorPaint);
+            }
+        } else {
+            // Umagramm: в покое запоминаем центр выбранной вкладки — отсюда стартует скольжение
+            final View sel = findSelectedTab();
+            if (sel != null) {
+                lastSelectedCenterX = sel.getX() + sel.getWidth() / 2f;
+            }
         }
 
         super.dispatchDraw(canvas);
@@ -451,6 +468,42 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
     private float animatedLongSelectedViewCenterX;
     private float animatedLongSelectedViewOffsetX;
+
+    // Umagramm: плавное скольжение индикатора при обычном переключении вкладок
+    private float lastSelectedCenterX = Float.NaN;
+    private boolean gestureSelectionActive;
+
+    public void setGestureSelectionActive(boolean active) {
+        gestureSelectionActive = active;
+    }
+
+    public void onSelectedTabChanged(boolean animated) {
+        final View sel = findSelectedTab();
+        if (sel == null) {
+            return;
+        }
+        final float target = sel.getX() + sel.getWidth() / 2f;
+        // без анимации, во время жеста-свайпа или долгого тапа, либо пока центр ещё не известен — просто запоминаем позицию
+        if (!animated || gestureSelectionActive || isInLongPress || Float.isNaN(lastSelectedCenterX)) {
+            lastSelectedCenterX = target;
+            return;
+        }
+        if (Math.abs(target - lastSelectedCenterX) < 1f) {
+            return;
+        }
+        AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+        selectedTabPositionOffsetX.cancel();
+        animatedLongSelectedViewOffsetX = 0;
+        if (!drawCustomSelector) {
+            animatedLongSelectedViewCenterX = lastSelectedCenterX;
+        }
+        setSkipDrawSelector(true);
+        selectedTabPositionX.cancel();
+        selectedTabPositionX.setStartValue(animatedLongSelectedViewCenterX);
+        selectedTabPositionX.animateToFinalPosition(target);
+        lastSelectedCenterX = target;
+        AndroidUtilities.runOnUIThread(restoreDrawSelector, 450);
+    }
 
     private boolean isInLongPress;
     private float lastLongSelectedViewCenterX;

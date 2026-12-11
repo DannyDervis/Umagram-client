@@ -249,6 +249,16 @@ public final class MainTabsUiHelper {
         return Theme.multAlpha(color, MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_ALPHA * alpha);
     }
 
+    // Umagramm: индикатор material3-стиля, нарисованный в произвольной точке X — для плавного скольжения между вкладками
+    public static void drawMovingMainTabIndicator(Canvas canvas, Paint paint, float centerX, int tabTop, int tabHeight, int colorSelected) {
+        final float indicatorWidth = dp(MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_WIDTH_DP);
+        final float indicatorHeight = Math.min(dp(MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_HEIGHT_DP), tabHeight);
+        final float top = tabTop + dp(getMaterial3IndicatorTopDp());
+        final float left = centerX - indicatorWidth / 2f;
+        paint.setColor(getMainTabSelectedIndicatorColor(colorSelected, 1f));
+        canvas.drawRoundRect(left, top, left + indicatorWidth, top + indicatorHeight, indicatorHeight / 2f, indicatorHeight / 2f, paint);
+    }
+
     public static void setMainTabSelectedIndicatorBounds(RectF out, float viewWidth, int viewHeight, float sizeProgress) {
         final int indicatorHorizontalMargin = dp(MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_MARGIN_HORIZONTAL_DP);
         final float indicatorWidth = Math.min(
