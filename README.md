@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.gif" alt="Umagramm" width="640">
+</p>
+
 <h1 align="center">Umagramm</h1>
 
 <p align="center">

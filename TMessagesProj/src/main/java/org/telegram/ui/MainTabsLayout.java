@@ -388,7 +388,18 @@ public class MainTabsLayout extends AnimatedLinearLayout {
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
-            if (MainTabsUiHelper.isMaterial3NavigationBar()) {
+            if (!isInLongPress && com.cusclient.CusStyle.on()) {
+                // Umagramm: обычный слайд рисуем той же глянцевой пилюлей PRIMARY, что и покоящаяся вкладка,
+                // а не бледной подсветкой 0.09 (её оставляем только для long-press перетаскивания)
+                final float sWidth = getInterpolatedWidthByX(x, this);
+                final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
+                final float left = x - sWidth / 2f;
+                final float topF = (getHeight() - sHeight) / 2f;
+                if (cusMovePill == null) cusMovePill = new com.cusclient.CusStyle.Surface(com.cusclient.CusStyle.Kind.PRIMARY);
+                final int inset = AndroidUtilities.dp(2);
+                cusMovePill.setBounds((int) (left + inset), (int) (topF + inset), (int) (left + sWidth - inset), (int) (topF + sHeight - inset));
+                cusMovePill.draw(canvas);
+            } else if (MainTabsUiHelper.isMaterial3NavigationBar()) {
                 // Umagramm: material3-индикатор едет к выбранной вкладке, а не мигает на месте
                 final View ref = findSelectedTab();
                 final int top = ref != null ? ref.getTop() : getPaddingTop();
@@ -468,6 +479,9 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
     private float animatedLongSelectedViewCenterX;
     private float animatedLongSelectedViewOffsetX;
+
+    // Umagramm: глянцевая пилюля для плавного переезда индикатора между вкладками
+    private com.cusclient.CusStyle.Surface cusMovePill;
 
     // Umagramm: плавное скольжение индикатора при обычном переключении вкладок
     private float lastSelectedCenterX = Float.NaN;
