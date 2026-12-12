@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/banner.gif" alt="Umagramm" width="640">
+  <img src="docs/banner.gif" alt="Umagram" width="640">
 </p>
 
-<h1 align="center">Umagramm</h1>
+<h1 align="center">Umagram</h1>
 
 <p align="center">
   An unofficial, customizable Telegram client for Android — fast, 64-bit, with deep
@@ -35,10 +35,10 @@ native app built from Telegram's own sources.
 ## Privacy & security
 
 - **Open source.** Every line that ships is in this repository and can be audited and rebuilt.
-- **No ads, no third-party analytics or tracking SDKs** are added by Umagramm.
+- **No ads, no third-party analytics or tracking SDKs** are added by Umagram.
 - **No account, sign-up or personal data is collected by this project.** The app talks to Telegram's
   servers exactly as the official client does; nothing about you is sent to the developer.
-- **No passwords or codes are handled outside Telegram's own login.** Umagramm never asks for
+- **No passwords or codes are handled outside Telegram's own login.** Umagram never asks for
   credentials for anything else.
 - **Your own keys.** Builds use the developer's personal Telegram `APP_ID` / `APP_HASH`; these are
   kept out of the repository (see `.gitignore`). Build your own copy with your own keys — see below.
@@ -63,7 +63,7 @@ native app built from Telegram's own sources.
 
 1. Clone with submodules:
    ```bash
-   git clone --recursive --shallow-submodules https://github.com/DannyDervis/Umagramm-client.git
+   git clone --recursive --shallow-submodules https://github.com/DannyDervis/Umagram-client.git
    ```
    If you cloned without `--recursive`:
    ```bash
@@ -98,5 +98,5 @@ itself credits: Catogram, Nekogram and OwlGram.
 ## License
 
 [GNU General Public License v3.0 or later](LICENSE). Attribution and the exteraGram name and logo
-are covered by the upstream [additional terms](ADDITIONAL_TERMS.md); Umagramm uses its own name and
+are covered by the upstream [additional terms](ADDITIONAL_TERMS.md); Umagram uses its own name and
 icons and does not use the exteraGram branding.

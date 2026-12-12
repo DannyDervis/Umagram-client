@@ -6323,7 +6323,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
-        if (true) return; // Umagramm: обновления exteraGram отключены — иначе предложит поставить exteraGram поверх
+        com.cusclient.CusPush.maybeAskBattery(this); // Umagram: один раз предлагаем отключить энергосбережение для фоновых пушей
+        if (true) return; // Umagram: обновления exteraGram отключены — иначе предложит поставить exteraGram поверх
         if (!force) {
             long now = System.currentTimeMillis();
             if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)

@@ -194,6 +194,7 @@ object CusStyle {
                 canvas.drawRoundRect(r.left, r.top + bevel, r.right, r.bottom, rad, rad, fill)
             }
         }
+        fill.alpha = 255
         fill.shader = LinearGradient(0f, body.top, 0f, body.bottom, c1, c2, Shader.TileMode.CLAMP)
         if (radii != null) {
             shapePath.rewind()
@@ -318,11 +319,30 @@ object CusStyle {
         override fun draw(canvas: Canvas) {
             val p = pal()
             if (p == null) { fallback.draw(canvas); return }
-            // пилюля только сверху: бока и верх с отступом, низ — заподлицо с краем экрана
+            // пилюля только сверху: бока и верх с отступом, низ — заподлицо с краем экрана без нижней фаски
             r.set(bounds)
             r.left += inset; r.top += inset; r.right -= inset
-            softShadow(canvas, r, -1f, 0x2E000000, dp(6f))
-            surface(canvas, r, -1f, Kind.CARD, p, dp(2f), true, topOnly = true)
+            if (r.width() <= 0f || r.height() <= 0f) return
+            val topRad = dp(22f).coerceAtMost(r.height() / 2f)
+            // мягкая тень вверх/вбок без ухода под нижний край экрана
+            val spread = dp(5f)
+            val baseA = 0x26
+            val steps = 5
+            for (i in steps downTo 1) {
+                val e = spread * i / steps
+                fill.shader = null
+                fill.color = Color.BLACK
+                fill.alpha = (baseA * (1f - i.toFloat() / (steps + 1)) / steps * 2f).toInt().coerceIn(0, 255)
+                val sr = topRad + e
+                shapePath.rewind()
+                shapePath.addRoundRect(
+                    r.left - e, r.top - e, r.right + e, r.bottom,
+                    floatArrayOf(sr, sr, sr, sr, 0f, 0f, 0f, 0f), Path.Direction.CW
+                )
+                canvas.drawPath(shapePath, fill)
+            }
+            fill.alpha = 255
+            surface(canvas, r, topRad, Kind.CARD, p, 0f, true, topOnly = true)
         }
         override fun setAlpha(alpha: Int) { fallback.alpha = alpha }
         override fun setColorFilter(colorFilter: ColorFilter?) {}

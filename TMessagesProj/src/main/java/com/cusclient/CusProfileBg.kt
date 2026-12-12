@@ -46,12 +46,14 @@ object CusProfileBg {
     const val MENU_ID = 7719
     private const val REQUEST_PICK = 7719
 
-    private const val PERFORMER = "Umagramm"
-    private const val TITLE = "Umagramm profile background"
+    private const val PERFORMER = "Umagram"
+    private const val TITLE = "Umagram profile background"
+    private const val LEGACY_PERFORMER = "Umagramm"
+    private const val LEGACY_TITLE = "Umagramm profile background"
     private const val MAX_FILE = 3L * 1024 * 1024
     private const val MAX_JPEG = 450 * 1024
     private const val MAX_SIDE = 1280
-    private const val RECHECK_MS = 5 * 60 * 1000L
+    private const val RECHECK_MS = 60 * 1000L
     private const val KEEP_FILES = 80
 
     // ---------- метка ----------
@@ -60,7 +62,10 @@ object CusProfileBg {
     fun isBg(doc: TLRPC.Document?): Boolean {
         val attributes = doc?.attributes ?: return false
         for (a in attributes) {
-            if (a is TLRPC.TL_documentAttributeAudio) return a.performer == PERFORMER && a.title == TITLE
+            if (a is TLRPC.TL_documentAttributeAudio) {
+                return (a.performer == PERFORMER && a.title == TITLE) ||
+                    (a.performer == LEGACY_PERFORMER && a.title == LEGACY_TITLE)
+            }
         }
         return false
     }
@@ -147,7 +152,10 @@ object CusProfileBg {
         if (e.lastCheck != 0L && now - e.lastCheck < RECHECK_MS) return
         e.lastCheck = now
         loadSaved(account, userId) { docs ->
-            if (docs == null) return@loadSaved
+            if (docs == null) {
+                e.lastCheck = 0L // ошибка сети — попробуем ещё раз при следующем открытии
+                return@loadSaved
+            }
             val doc = docs.firstOrNull { isBg(it) }
             when {
                 doc == null -> setDoc(userId, 0L)
@@ -171,8 +179,31 @@ object CusProfileBg {
 
     private val downloading = HashSet<Long>()
 
+    private fun extractAndApply(userId: Long, doc: TLRPC.Document, src: File) {
+        Utilities.globalQueue.postRunnable {
+            val jpeg = runCatching { if (src.length() in 1..MAX_FILE) Mp3.cover(src.readBytes()) else null }.getOrNull()
+            val b = decode(jpeg)
+            val ok = b != null && jpeg != null && runCatching { store(doc.id, jpeg) }.isSuccess
+            AndroidUtilities.runOnUIThread {
+                downloading.remove(doc.id)
+                if (ok) {
+                    bitmaps.put(doc.id, b!!)
+                    setDoc(userId, doc.id)
+                } else {
+                    entry(userId).lastCheck = 0L
+                }
+            }
+        }
+    }
+
     private fun download(account: Int, userId: Long, doc: TLRPC.Document) {
         if (!downloading.add(doc.id)) return
+        val loader = FileLoader.getInstance(account)
+        val cached = loader.getPathToAttach(doc, true)
+        if (cached != null && cached.exists() && cached.length() in 1..MAX_FILE) {
+            extractAndApply(userId, doc, cached)
+            return
+        }
         val name = FileLoader.getAttachFileName(doc)
         val center = NotificationCenter.getInstance(account)
         val observer = object : NotificationCenter.NotificationCenterDelegate {
@@ -180,28 +211,19 @@ object CusProfileBg {
                 if (args.isEmpty() || args[0] != name) return
                 center.removeObserver(this, NotificationCenter.fileLoaded)
                 center.removeObserver(this, NotificationCenter.fileLoadFailed)
-                val src = args.getOrNull(1) as? File
-                if (id != NotificationCenter.fileLoaded || src == null) {
+                val src = (args.getOrNull(1) as? File) ?: loader.getPathToAttach(doc, true)
+                if (id != NotificationCenter.fileLoaded || src == null || !src.exists()) {
                     downloading.remove(doc.id)
+                    entry(userId).lastCheck = 0L
                     return
                 }
-                Utilities.globalQueue.postRunnable {
-                    val jpeg = runCatching { if (src.length() in 1..MAX_FILE) Mp3.cover(src.readBytes()) else null }.getOrNull()
-                    val b = decode(jpeg)
-                    val ok = b != null && jpeg != null && runCatching { store(doc.id, jpeg) }.isSuccess
-                    AndroidUtilities.runOnUIThread {
-                        downloading.remove(doc.id)
-                        if (ok) {
-                            bitmaps.put(doc.id, b!!)
-                            setDoc(userId, doc.id)
-                        }
-                    }
-                }
+                extractAndApply(userId, doc, src)
             }
         }
         center.addObserver(observer, NotificationCenter.fileLoaded)
         center.addObserver(observer, NotificationCenter.fileLoadFailed)
-        FileLoader.getInstance(account).loadFile(doc, null, FileLoader.PRIORITY_NORMAL, 1)
+        val parentObj = MessagesController.getInstance(account).getUser(userId)
+        loader.loadFile(doc, parentObj, FileLoader.PRIORITY_NORMAL, 1)
     }
 
     private fun store(docId: Long, jpeg: ByteArray) {
@@ -307,7 +329,7 @@ object CusProfileBg {
         val b = AlertDialog.Builder(ctx, fragment.getResourceProvider())
             .setTitle("Фон профиля")
             .setMessage(
-                "Картинка за аватаркой. Её увидят все, у кого Umagramm.\n\n" +
+                "Картинка за аватаркой. Её увидят все, у кого Umagram.\n\n" +
                     "Фон хранится в музыке профиля: в обычном Telegram там появится одна беззвучная песня. " +
                     "Если музыка скрыта в приватности, фон тоже не виден."
             )
@@ -421,7 +443,7 @@ object CusProfileBg {
                     it.title = TITLE
                     it.performer = PERFORMER
                 })
-                media.attributes.add(TLRPC.TL_documentAttributeFilename().also { it.file_name = "umagramm.mp3" })
+                media.attributes.add(TLRPC.TL_documentAttributeFilename().also { it.file_name = "umagram.mp3" })
                 req.media = media
                 cm.sendRequest(req) { res, err ->
                     val doc = (res as? TLRPC.MessageMedia)?.document
@@ -429,16 +451,18 @@ object CusProfileBg {
                         AndroidUtilities.runOnUIThread { done(err?.text ?: "нет ответа") }
                         return@sendRequest
                     }
-                    // после первой песни: в шапке обычного Telegram остаётся настоящая музыка
+                    // Сначала сохраняем трек без after_id (как официальный Telegram), а потом сдвигаем за первую песню
                     val save = saveReq(doc, false)
-                    if (firstSong != null) {
-                        save.flags = save.flags or 2
-                        save.after_id = inputDoc(firstSong)
-                    }
                     cm.sendRequest(save) { r, e ->
                         if (r !is TLRPC.TL_boolTrue) {
                             AndroidUtilities.runOnUIThread { done(e?.text ?: "Telegram отказал") }
                             return@sendRequest
+                        }
+                        if (firstSong != null) {
+                            val move = saveReq(doc, false)
+                            move.flags = move.flags or 2
+                            move.after_id = inputDoc(firstSong)
+                            cm.sendRequest(move) { _, _ -> }
                         }
                         for (o in old) if (o.id != doc.id) cm.sendRequest(saveReq(o, true)) { _, _ -> }
                         Utilities.globalQueue.postRunnable {

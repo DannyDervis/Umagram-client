@@ -89,9 +89,9 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustomShadow(headerSettingsCell, 220).setId(PreferenceItem.HEADER_CELL.id))
 
-        // Umagramm: без ссылок, донатов и плагинов exteraGram
-        items.add(UItem.asHeader("Umagramm"))
-        items.add(uButton(PreferenceItem.CUS_APPEARANCE, "Оформление Umagramm", R.drawable.msg_theme, searchable = false))
+        // Umagram: без ссылок, донатов и плагинов exteraGram
+        items.add(UItem.asHeader("Umagram"))
+        items.add(uButton(PreferenceItem.CUS_APPEARANCE, "Оформление Umagram", R.drawable.msg_theme, searchable = false))
         items.add(uButton(PreferenceItem.CUSCLIENT_CATEGORY, "Сохранение и тихие часы", R.drawable.msg_saved, searchable = false))
         items.add(uButton(PreferenceItem.CUS_GITHUB, "GitHub", R.drawable.pillstack_github, searchable = false, showDivider = false))
         items.add(UItem.asShadow())

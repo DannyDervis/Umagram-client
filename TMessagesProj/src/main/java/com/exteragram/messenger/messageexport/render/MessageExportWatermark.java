@@ -37,8 +37,8 @@ public final class MessageExportWatermark {
     private static final int PILL_PADDING_RIGHT = PILL_PADDING + 2;
     private static final int CONTENT_PADDING = 8;
 
-    // Umagramm: текстовый вотермарк вместо чужого логотипа
-    private static final String LABEL = "Umagramm";
+    // Umagram: текстовый вотермарк вместо чужого логотипа
+    private static final String LABEL = "Umagram";
 
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF pill = new RectF();

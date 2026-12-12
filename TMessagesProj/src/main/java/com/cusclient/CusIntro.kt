@@ -23,14 +23,14 @@ object CusIntro {
     private val CHIBI = emptyList<String>()
 
     private val RU = arrayOf(
-        "Umagramm" to "Телеграм с характером.\nТе же чаты, другое настроение.",
+        "Umagram" to "Телеграм с характером.\nТе же чаты, другое настроение.",
         "Свой вид" to "**Значок приложения** и шрифт\nвыбираются в настройках.",
         "Ничего не пропадёт" to "Удалённые сообщения **остаются** у тебя,\nа у изменённых видна история правок.",
         "Свои спрайты" to "Загрузи картинку с телефона\nи поставь её в шапку рядом с названием.",
         "День и ночь" to "**UmaWhite** и **UmaDark** сами переключаются\nвслед за телефоном.",
     )
     private val EN = arrayOf(
-        "Umagramm" to "Telegram with character.\nSame chats, different mood.",
+        "Umagram" to "Telegram with character.\nSame chats, different mood.",
         "Your own look" to "Pick the **app icon** and font\nin settings.",
         "Nothing gets lost" to "Deleted messages **stay** with you,\nand edits keep their history.",
         "Your own sprites" to "Upload an image from your phone\nand place it by the title.",

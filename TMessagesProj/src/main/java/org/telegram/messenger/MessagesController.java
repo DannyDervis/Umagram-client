@@ -1621,8 +1621,23 @@ public class MessagesController extends BaseController implements NotificationCe
         canRevokePmInbox = mainPreferences.getBoolean("canRevokePmInbox", canRevokePmInbox);
         preloadFeaturedStickers = mainPreferences.getBoolean("preloadFeaturedStickers", false);
         youtubePipType = mainPreferences.getString("youtubePipType", "disabled");
-        keepAliveService = mainPreferences.getBoolean("keepAliveService", false);
-        backgroundConnection = mainPreferences.getBoolean("backgroundConnection", false);
+        if (!mainPreferences.getBoolean("cus_push_default_v2", false)) {
+            // Umagram: без собственного FCM включаем pushService и pushConnection в notificationsPreferences,
+            // чтобы серверный help.appConfig не сбрасывал их обратно в false
+            if (currentAccount == 0 && notificationsPreferences != null) {
+                notificationsPreferences.edit()
+                    .putBoolean("pushService", true)
+                    .putBoolean("pushConnection", true)
+                    .apply();
+            }
+            mainPreferences.edit()
+                .putBoolean("keepAliveService", true)
+                .putBoolean("backgroundConnection", true)
+                .putBoolean("cus_push_default_v2", true)
+                .apply();
+        }
+        keepAliveService = mainPreferences.getBoolean("keepAliveService", true);
+        backgroundConnection = mainPreferences.getBoolean("backgroundConnection", true);
         promoDialogId = mainPreferences.getLong("proxy_dialog", 0);
         nextPromoInfoCheckTime = mainPreferences.getInt("nextPromoInfoCheckTime", 0);
         promoDialogType = mainPreferences.getInt("promo_dialog_type", 0);

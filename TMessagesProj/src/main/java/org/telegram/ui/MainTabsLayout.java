@@ -389,15 +389,18 @@ public class MainTabsLayout extends AnimatedLinearLayout {
         if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             if (!isInLongPress && com.cusclient.CusStyle.on()) {
-                // Umagramm: обычный слайд рисуем той же глянцевой пилюлей PRIMARY, что и покоящаяся вкладка,
-                // а не бледной подсветкой 0.09 (её оставляем только для long-press перетаскивания)
+                // Umagram: обычный слайд рисуем той же глянцевой пилюлей PRIMARY, что и покоящаяся вкладка,
+                // берём top/height реальной вкладки, чтобы пилюля не прыгала по вертикали из-за нижнего отступа
+                final View ref = findSelectedTab();
                 final float sWidth = getInterpolatedWidthByX(x, this);
-                final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
+                final float sHeight = ref != null ? ref.getHeight() : (getHeight() - getPaddingTop() - getPaddingBottom());
                 final float left = x - sWidth / 2f;
-                final float topF = (getHeight() - sHeight) / 2f;
+                final float topF = ref != null ? ref.getTop() : getPaddingTop();
                 if (cusMovePill == null) cusMovePill = new com.cusclient.CusStyle.Surface(com.cusclient.CusStyle.Kind.PRIMARY);
-                final int inset = AndroidUtilities.dp(2);
-                cusMovePill.setBounds((int) (left + inset), (int) (topF + inset), (int) (left + sWidth - inset), (int) (topF + sHeight - inset));
+                final int insetX = AndroidUtilities.dp(6);
+                final int insetTop = AndroidUtilities.dp(6);
+                final int insetBottom = AndroidUtilities.dp(2);
+                cusMovePill.setBounds((int) (left + insetX), (int) (topF + insetTop), (int) (left + sWidth - insetX), (int) (topF + sHeight - insetBottom));
                 cusMovePill.draw(canvas);
             } else if (MainTabsUiHelper.isMaterial3NavigationBar()) {
                 // Umagramm: material3-индикатор едет к выбранной вкладке, а не мигает на месте

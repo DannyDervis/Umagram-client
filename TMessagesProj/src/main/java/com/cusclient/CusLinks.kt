@@ -7,8 +7,8 @@ import org.telegram.ui.Components.BulletinFactory
 
 object CusLinks {
 
-    /** Репозиторий Umagramm (публичная версия, исходники). */
-    const val GITHUB = "https://github.com/DannyDervis/Umagramm-client"
+    /** Репозиторий Umagram (публичная версия, исходники). */
+    const val GITHUB = "https://github.com/DannyDervis/Umagram-client"
 
     @JvmStatic
     fun openGithub(fragment: BaseFragment) {
@@ -16,7 +16,7 @@ object CusLinks {
         if (GITHUB.isNotEmpty()) {
             Browser.openUrl(activity, GITHUB)
         } else {
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, "Страница Umagramm на GitHub скоро откроется").show()
+            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, "Страница Umagram на GitHub скоро откроется").show()
         }
     }
 }

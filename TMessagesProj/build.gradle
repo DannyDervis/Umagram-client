@@ -300,8 +300,8 @@ androidComponents {
 
         def buildTypePrefix = apiFlavorName == "beta" ? "beta-" : ""
         def formattedDate = new Date().format('yyyyMMdd')
-        def cusName = 'Umagramm'
-        if (project.hasProperty('umagramm.beta')) cusName = 'Umagramm-Beta'
+        def cusName = 'Umagram'
+        if (project.hasProperty('umagramm.beta')) cusName = 'Umagram-Beta'
         def abi = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][2] : 'universal'
         def abiVersionCode = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][1] : 9
         def baseVersionCode = android.defaultConfig.versionCode

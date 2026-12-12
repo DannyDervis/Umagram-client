@@ -12,8 +12,8 @@
 -->
 
 <resources>
-    <string name="exteraAppName" translatable="false">Umagramm</string>
-    <string name="Preferences">Umagramm Preferences</string>
+    <string name="exteraAppName" translatable="false">Umagram</string>
+    <string name="Preferences">Umagram Preferences</string>
 
     <!-- Main Menu -->
     <string name="Links">Links</string>
@@ -45,7 +45,7 @@
     <string name="WeatherPill">Weather</string>
     <string name="WeatherSettingsInfo">Choose how to determine the location for the weather display in search.</string>
     <string name="WeatherLocation">Location Detection</string>
-    <string name="WeatherLocationPermissionNo">Umagramm needs access to your location to display the current weather.</string>
+    <string name="WeatherLocationPermissionNo">Umagram needs access to your location to display the current weather.</string>
     <string name="WeatherLocationPermissionGrant">Grant Permission</string>
     <string name="WeatherLocationServicesEnable">Enable Location</string>
     <string name="WeatherPillTopInfo">Weather widget settings for Pill Stack.</string>
@@ -724,7 +724,7 @@
     <string name="PauseOnMinimizeVideo">Video</string>
     <string name="PauseOnMinimizeVoice">Voice</string>
     <string name="PauseOnMinimizeRound">Round</string>
-    <string name="PauseOnMinimizeInfo">Pauses media playback when the device is locked or Umagramm is minimized.</string>
+    <string name="PauseOnMinimizeInfo">Pauses media playback when the device is locked or Umagram is minimized.</string>
     <string name="SwipeToPip">Swipe to PiP</string>
     <string name="UnmuteWithVolumeButtons">Unmute Videos with Volume Buttons</string>
     <string name="UnmuteWithVolumeButtonsInfo">Pressing a volume button will unmute the video instead of changing the system volume.</string>
@@ -848,8 +848,8 @@
     <!-- Settings Management -->
     <string name="DeleteAccount">Delete Account</string>
     <string name="ResetSettings">Reset Settings</string>
-    <string name="ResetPreferences">**Umagramm** preferences have been reset.</string>
-    <string name="ResetPreferencesInfo">Are you sure you want to reset **all** Umagramm preferences to their defaults?</string>
+    <string name="ResetPreferences">**Umagram** preferences have been reset.</string>
+    <string name="ResetPreferencesInfo">Are you sure you want to reset **all** Umagram preferences to their defaults?</string>
 
     <!-- Donates -->
     <string name="SupportDevelopment">Support Development</string>
@@ -1185,7 +1185,7 @@
 
     <!-- AdBlock -->
     <string name="PageBlocked">Page blocked</string>
-    <string name="PageBlockedDescription">Umagramm has prevented the following page from loading:\n**%1$s**</string>
+    <string name="PageBlockedDescription">Umagram has prevented the following page from loading:\n**%1$s**</string>
     <string name="PageBlockedGoBack">Go back</string>
     <string name="BlockAds">Block Ads</string>
     <string name="BlockedRequests_one">%1$d blocked</string>
@@ -1225,7 +1225,7 @@
     <string name="EmojiSavedHint">Emoji saved to gallery.</string>
     <string name="GifGallerySavedHint">GIF saved to gallery.</string>
     <string name="MutualContactInfo">This contact is mutual.</string>
-    <string name="LocalPremiumEmojiHint">You do not have a **Telegram Premium** subscription, so only **Umagramm** and **exteraGram** users will be able to see this emoji.</string>
+    <string name="LocalPremiumEmojiHint">You do not have a **Telegram Premium** subscription, so only **Umagram** and **exteraGram** users will be able to see this emoji.</string>
 
     <!-- Main Tabs -->
     <string name="HideContactsTab">Hide Contacts Tab</string>

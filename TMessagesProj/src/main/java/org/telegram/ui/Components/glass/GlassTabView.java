@@ -199,11 +199,13 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         final float selectedFactor = hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();
         final float indicatorFactor = useMainTabSelectedIndicator ? indicatorSizeProgress : selectedFactor;
         if (mainNavigationTab && com.cusclient.CusStyle.on()) {
-            // Umagramm: активная вкладка — глянцевая пилюля с фасетом, как в макете
+            // Umagram: активная вкладка — глянцевая пилюля с фасетом, с отступом 6dp чтобы не вылезала за скругление футера
             if (selectedFactor > 0 && !skipDrawSelector) {
                 if (cusPill == null) cusPill = new com.cusclient.CusStyle.Surface(com.cusclient.CusStyle.Kind.PRIMARY);
-                final int inset = dp(2);
-                cusPill.setBounds(inset, inset, (int) viewWidth - inset, getHeight() - inset);
+                final int insetX = dp(6);
+                final int insetTop = dp(6);
+                final int insetBottom = dp(2);
+                cusPill.setBounds(insetX, insetTop, (int) viewWidth - insetX, getHeight() - insetBottom);
                 final float sc = (0.85f + 0.15f * selectedFactor) * MathUtils.clamp(attachScale, 0, 1);
                 canvas.saveLayerAlpha(0, 0, viewWidth, getHeight(), (int) (255 * MathUtils.clamp(selectedFactor, 0, 1)));
                 canvas.scale(sc, sc, viewWidth / 2f, getHeight() / 2f);
